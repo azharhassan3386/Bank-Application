@@ -1,0 +1,18 @@
+CREATE DATABASE IF NOT EXISTS bank_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE bank_management;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY,username VARCHAR(50) UNIQUE,password_hash CHAR(64),role VARCHAR(30) DEFAULT 'admin',status VARCHAR(20) DEFAULT 'active');
+INSERT INTO users(username,password_hash) VALUES('admin',SHA2('admin123',256));
+CREATE TABLE branches(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),code VARCHAR(30) UNIQUE,city VARCHAR(80),phone VARCHAR(40));
+CREATE TABLE customers(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),cnic VARCHAR(30) UNIQUE,phone VARCHAR(40),email VARCHAR(120),address VARCHAR(255));
+CREATE TABLE accounts(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT,branch_id INT,account_no VARCHAR(40) UNIQUE,type VARCHAR(30),balance DECIMAL(15,2) DEFAULT 0,status VARCHAR(20) DEFAULT 'active',FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE,FOREIGN KEY(branch_id) REFERENCES branches(id) ON DELETE SET NULL);
+CREATE TABLE transactions(id INT AUTO_INCREMENT PRIMARY KEY,account_id INT,type VARCHAR(30),amount DECIMAL(15,2),description VARCHAR(255),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE);
+CREATE TABLE deposits(id INT AUTO_INCREMENT PRIMARY KEY,account_id INT,amount DECIMAL(15,2),method VARCHAR(30),description VARCHAR(255),FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE);
+CREATE TABLE withdrawals(id INT AUTO_INCREMENT PRIMARY KEY,account_id INT,amount DECIMAL(15,2),method VARCHAR(30),description VARCHAR(255),FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE);
+CREATE TABLE transfers(id INT AUTO_INCREMENT PRIMARY KEY,from_account INT,to_account INT,amount DECIMAL(15,2),description VARCHAR(255),FOREIGN KEY(from_account) REFERENCES accounts(id),FOREIGN KEY(to_account) REFERENCES accounts(id));
+CREATE TABLE loans(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT,amount DECIMAL(15,2),interest_rate DECIMAL(7,3),term_months INT,status VARCHAR(20),start_date DATE,FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE);
+CREATE TABLE loan_payments(id INT AUTO_INCREMENT PRIMARY KEY,loan_id INT,amount DECIMAL(15,2),paid_date DATE,FOREIGN KEY(loan_id) REFERENCES loans(id) ON DELETE CASCADE);
+CREATE TABLE employees(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),role VARCHAR(80),branch_id INT,phone VARCHAR(40),salary DECIMAL(15,2),FOREIGN KEY(branch_id) REFERENCES branches(id) ON DELETE SET NULL);
+CREATE TABLE beneficiaries(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT,name VARCHAR(120),account_no VARCHAR(40),bank_name VARCHAR(120),FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE);
+INSERT INTO branches(name,code,city,phone) VALUES('Main Branch','BR001','Bahawalpur','062-1234567'),('City Branch','BR002','Lahore','042-1234567');
+INSERT INTO customers(name,cnic,phone,email,address) VALUES('Ali Ahmed','12345-1234567-1','03001234567','ali@example.com','Main City'),('Sara Khan','12345-7654321-2','03007654321','sara@example.com','City Area');
+INSERT INTO accounts(customer_id,branch_id,account_no,type,balance) VALUES(1,1,'10000001','Savings',50000),(2,2,'10000002','Current',75000);
